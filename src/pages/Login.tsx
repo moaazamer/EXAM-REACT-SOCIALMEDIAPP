@@ -63,14 +63,14 @@ export default function Login() {
         >
           <TextField type="email" isInvalid={!!errors.email}>
             <Label>Email</Label>
-            <Input placeholder="Enter Your email" {...register("email")} />
+            <Input placeholder="Enter Your email" autoComplete="username" {...register("email")} />
             <FieldError>{errors.email?.message}</FieldError>
           </TextField>
           <TextField type="password" isInvalid={!!errors.password}>
             <Label>Password</Label>
 
             <Input
-              placeholder="Enter your password"
+              placeholder="Enter your password" autoComplete="current-password"
               {...register("password")}
             />
 

@@ -1,10 +1,15 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { clearAuthToken } from "../api";
 import CreatePost from "../components/CreatePost";
 import { useState } from "react";
 import PostCard from "../components/PostCard";
 export default function Home() {
+  const navigate = useNavigate();
+  function handleLogout() {
+    clearAuthToken();
+    navigate("/login", { replace: true });
+  }
   const [searchParams, setSearchParams] = useSearchParams();
-
   const postId = searchParams.get("post");
   const [posts, setPosts] = useState([
     {
@@ -43,15 +48,26 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gray-100 py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-bold text-blue-600 mb-6">
-          Connectly
-          <Link
-            to="/profile"
-            className="inline-block mb-5 font-semibold text-blue-600"
-          >
-            My Profile
-          </Link>
-        </h1>
+        <header className="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl shadow-sm p-5 mb-6">
+          <h1 className="text-3xl font-bold text-blue-600">Connectly</h1>
+
+          <div className="flex items-center gap-4">
+            <Link
+              to="/profile"
+              className="font-semibold text-blue-600 hover:underline"
+            >
+              My Profile
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-600 transition cursor-pointer"
+            >
+              Logout
+            </button>
+          </div>
+        </header>
         {!postId ? (
           <CreatePost onAddPost={addPost} />
         ) : (

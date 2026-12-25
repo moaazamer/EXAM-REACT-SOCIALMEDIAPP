@@ -127,6 +127,7 @@ export default function Register() {
             <Label>Enter Your password</Label>
             <Input
               placeholder="Enter Your password"
+              autoComplete="new-password"
               {...register("password")}
             />
             <FieldError>{errors.password?.message}</FieldError>
@@ -135,6 +136,7 @@ export default function Register() {
             <Label>Repassword</Label>
             <Input
               placeholder="Confirm Your password"
+              autoComplete="new-password"
               {...register("rePassword")}
             />
             <FieldError>{errors.rePassword?.message}</FieldError>
