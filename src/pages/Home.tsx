@@ -1,8 +1,28 @@
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { clearAuthToken } from "../api";
+import { api, clearAuthToken } from "../api";
 import CreatePost from "../components/CreatePost";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PostCard from "../components/PostCard";
+interface ApiPost {
+  _id: string;
+  body?: string;
+  createdAt: string;
+  commentsCount: string;
+  likesCount: string;
+  image?: string;
+  user: {
+    _id: string;
+    name: string;
+    userName: string;
+    photo?: string;
+  };
+}
+interface Post {
+  id: string;
+  name: string;
+  body: string;
+  createdAt: string;
+}
 export default function Home() {
   const navigate = useNavigate();
   function handleLogout() {
@@ -11,20 +31,28 @@ export default function Home() {
   }
   const [searchParams, setSearchParams] = useSearchParams();
   const postId = searchParams.get("post");
-  const [posts, setPosts] = useState([
-    {
-      id: "1",
-      name: "Moaz Amer",
-      body: "Welcome to my first post on Connectly!",
-      createdAt: "2 hours ago",
-    },
-    {
-      id: "2",
-      name: "Ahmed Ali",
-      body: "Learning React and TypeScript today!",
-      createdAt: "5 hours ago",
-    },
-  ]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  useEffect(() => {
+    async function getPosts() {
+      try {
+        const response = await api.get("/posts");
+        const apiPosts: ApiPost[] = response.data.data.posts;
+
+        const formattedPosts: Post[] = apiPosts.map((post) => ({
+          id: post._id,
+          name: post.user?.name ?? "Unknown User",
+          body: post.body ?? "",
+          createdAt: new Date(post.createdAt).toLocaleString(),
+        }));
+
+        setPosts(formattedPosts);
+      } catch {
+        console.log("Failed to load posts");
+      }
+    }
+
+    getPosts();
+  }, []);
   function addPost(body: string) {
     const newPost = {
       id: crypto.randomUUID(),
