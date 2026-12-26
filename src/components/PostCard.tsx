@@ -4,6 +4,7 @@ import { useState } from "react";
 interface PostCardProps {
   name: string;
   body: string;
+  image?: string;
   createdAt: string;
   onDelete: () => void;
   onEdit: (newBody: string) => void;
@@ -13,6 +14,7 @@ interface PostCardProps {
 export default function PostCard({
   name,
   body,
+  image,
   createdAt,
   onDelete,
   onEdit,
@@ -95,6 +97,14 @@ export default function PostCard({
         </div>
       ) : (
         <p className="my-5 text-gray-700 whitespace-pre-wrap">{body}</p>
+      )}
+      {image && (
+        <img
+          src={image}
+          alt="Post image"
+          className="w-full max-h-[500px] object-contain rounded-xl mb-4"
+          loading="lazy"
+        />
       )}
 
       <div className="flex justify-around border-t border-gray-200 pt-3">

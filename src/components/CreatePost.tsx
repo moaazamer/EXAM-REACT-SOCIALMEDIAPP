@@ -1,10 +1,11 @@
 import { Button } from "@heroui/react";
 import { useState, useRef, useEffect } from "react";
 interface CreatePostProps {
-  onAddPost: (body: string) => void;
+  onAddPost: (fromData: FormData) => Promise<void>;
 }
 export default function CreatePost({ onAddPost }: CreatePostProps) {
   const [body, setBody] = useState("");
+  const [isPosting, setIsPosting] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   function handleImagePreview() {
@@ -26,12 +27,34 @@ export default function CreatePost({ onAddPost }: CreatePostProps) {
       }
     };
   }, [imagePreview]);
+  async function handleAddPost() {
+    const text = body.trim();
+    const file = imageInput.current?.files?.[0];
 
-  function handleAddPost() {
-    if (body.trim() === "") return;
+    if (isPosting || (!text && !file)) return;
 
-    onAddPost(body.trim());
-    setBody("");
+    const formData = new FormData();
+
+    if (text) {
+      formData.append("body", text);
+    }
+
+    if (file) {
+      formData.append("image", file);
+    }
+
+    setIsPosting(true);
+
+    try {
+      await onAddPost(formData);
+
+      setBody("");
+      handleRemoveImage();
+    } catch {
+      alert("Could not confirm posting. Check your feed before retrying.");
+    } finally {
+      setIsPosting(false);
+    }
   }
   return (
     <div className="bg-white p-5 rounded-2xl shadow-sm mb-6">
@@ -81,8 +104,11 @@ export default function CreatePost({ onAddPost }: CreatePostProps) {
       </Button>
 
       <div className="flex justify-end mt-4">
-        <Button onPress={handleAddPost} isDisabled={!body.trim()}>
-          Post
+        <Button
+          onPress={handleAddPost}
+          isDisabled={isPosting || (!body.trim() && !imagePreview)}
+        >
+          {isPosting ? "Posting..." : "Post"}
         </Button>
       </div>
     </div>

@@ -22,6 +22,7 @@ interface Post {
   name: string;
   body: string;
   createdAt: string;
+  image?: string;
 }
 export default function Home() {
   const navigate = useNavigate();
@@ -32,6 +33,7 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const postId = searchParams.get("post");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0);
   useEffect(() => {
     async function getPosts() {
       try {
@@ -42,6 +44,7 @@ export default function Home() {
           id: post._id,
           name: post.user?.name ?? "Unknown User",
           body: post.body ?? "",
+          image: post.image,
           createdAt: new Date(post.createdAt).toLocaleString(),
         }));
 
@@ -52,16 +55,15 @@ export default function Home() {
     }
 
     getPosts();
-  }, []);
-  function addPost(body: string) {
-    const newPost = {
-      id: crypto.randomUUID(),
-      name: "Moaz Amer",
-      body: body,
-      createdAt: "Just now",
-    };
+  }, [refreshKey]);
+  async function addPost(formData: FormData) {
+    const response = await api.post("/posts", formData);
 
-    setPosts((prevPosts) => [newPost, ...prevPosts]);
+    if (response.data.success === false) {
+      throw new Error("Failed to create post");
+    }
+
+    setRefreshKey((prev) => prev + 1);
   }
   function deletePost(id: string) {
     setPosts((prevPosts) => prevPosts.filter((post) => post.id !== id));
@@ -112,6 +114,7 @@ export default function Home() {
             <PostCard
               name={post.name}
               body={post.body}
+              image={post.image}
               createdAt={post.createdAt}
               onDelete={() => {
                 deletePost(post.id);
