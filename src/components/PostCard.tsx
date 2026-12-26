@@ -6,7 +6,7 @@ interface PostCardProps {
   body: string;
   image?: string;
   createdAt: string;
-  onDelete: () => void;
+  onDelete: () => Promise<void>;
   onEdit: (newBody: string) => Promise<void>;
   onView: () => void;
   isDetails: boolean;
@@ -23,6 +23,7 @@ export default function PostCard({
 }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editedBody, setEditedBody] = useState(body);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState("");
@@ -42,6 +43,17 @@ export default function PostCard({
       alert("Failed to update post");
     } finally {
       setIsSaving(false);
+    }
+  }
+  async function handleDeletePost() {
+    if (isDeleting) return;
+
+    setIsDeleting(true);
+
+    try {
+      await onDelete();
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -140,8 +152,12 @@ export default function PostCard({
         >
           Edit
         </Button>
-        <Button variant="danger" onPress={onDelete}>
-          Delete
+        <Button
+          variant="danger"
+          onPress={handleDeletePost}
+          isDisabled={isDeleting || isSaving}
+        >
+          {isDeleting ? "Deleting..." : "Delete"}
         </Button>
         {(showComments || isDetails) && (
           <div className="mt-5">

@@ -65,8 +65,26 @@ export default function Home() {
 
     setRefreshKey((prev) => prev + 1);
   }
-  function deletePost(id: string) {
-    setPosts((prevPosts) => prevPosts.filter((post) => post.id !== id));
+  async function deletePost(id: string) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this post?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await api.delete("/posts/" + id);
+
+      if (response.data?.success === false) {
+        throw new Error("Failed to delete post");
+      }
+
+      setPosts((prevPosts) => prevPosts.filter((post) => post.id !== id));
+
+      setSearchParams({});
+    } catch {
+      alert("Failed to delete post");
+    }
   }
   async function editPost(id: string, newBody: string) {
     const formData = new FormData();
@@ -122,10 +140,7 @@ export default function Home() {
               body={post.body}
               image={post.image}
               createdAt={post.createdAt}
-              onDelete={() => {
-                deletePost(post.id);
-                setSearchParams({});
-              }}
+              onDelete={() => deletePost(post.id)}
               onEdit={(newBody) => editPost(post.id, newBody)}
               onView={() => setSearchParams({ post: post.id })}
               isDetails={postId === post.id}
