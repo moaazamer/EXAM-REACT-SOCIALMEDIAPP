@@ -7,7 +7,7 @@ interface PostCardProps {
   image?: string;
   createdAt: string;
   onDelete: () => void;
-  onEdit: (newBody: string) => void;
+  onEdit: (newBody: string) => Promise<void>;
   onView: () => void;
   isDetails: boolean;
 }
@@ -22,13 +22,29 @@ export default function PostCard({
   isDetails,
 }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [editedBody, setEditedBody] = useState(body);
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState("");
   const [comments, setComments] = useState<string[]>([]);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-
   const [editedComment, setEditedComment] = useState("");
+  async function handleSaveEdit() {
+    if (!editedBody.trim() || isSaving) return;
+
+    setIsSaving(true);
+
+    try {
+      await onEdit(editedBody.trim());
+
+      setIsEditing(false);
+    } catch {
+      alert("Failed to update post");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   function addComment() {
     if (comment.trim() === "") return;
 
@@ -75,17 +91,15 @@ export default function PostCard({
 
           <div className="flex gap-2 mt-3">
             <Button
-              isDisabled={!editedBody.trim()}
-              onPress={() => {
-                onEdit(editedBody.trim());
-                setIsEditing(false);
-              }}
+              isDisabled={!editedBody.trim() || isSaving}
+              onPress={handleSaveEdit}
             >
-              Save
+              {isSaving ? "Saving..." : "Save"}
             </Button>
 
             <Button
               variant="outline"
+              isDisabled={isSaving}
               onPress={() => {
                 setEditedBody(body);
                 setIsEditing(false);

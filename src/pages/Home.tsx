@@ -68,12 +68,18 @@ export default function Home() {
   function deletePost(id: string) {
     setPosts((prevPosts) => prevPosts.filter((post) => post.id !== id));
   }
-  function editPost(id: string, newBody: string) {
-    setPosts((prevPosts) =>
-      prevPosts.map((post) =>
-        post.id === id ? { ...post, body: newBody } : post,
-      ),
-    );
+  async function editPost(id: string, newBody: string) {
+    const formData = new FormData();
+
+    formData.append("body", newBody);
+
+    const response = await api.put("/posts/" + id, formData);
+
+    if (response.data.success === false) {
+      throw new Error("Failed to update post");
+    }
+
+    setRefreshKey((prev) => prev + 1);
   }
   return (
     <main className="min-h-screen bg-gray-100 py-8 px-4">
